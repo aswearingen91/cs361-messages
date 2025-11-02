@@ -1,0 +1,14 @@
+{
+  "name": "cs361-messages",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aswearingen91/cs361-messages.git"
+  },
+  "private": true
+}
