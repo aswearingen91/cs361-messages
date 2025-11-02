@@ -1,8 +1,8 @@
 'use client'; // 👈 Required for using browser APIs and event handlers
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
-    const message = "SELECT AN OPTION BELOW";
+
     const router = useRouter()
 
     const goToCreate = () => {
@@ -27,13 +27,11 @@ export default function Home() {
             fontFamily: 'sans-serif'
         }}>
             <h1 style={{ fontSize: '2.5rem', color: '#374151' }}>Create, View or Delete</h1>
-            <h1 style={{ fontSize: '2rem', color: '#374151' }}>Secret Messages! </h1>
+            <h1 style={{ fontSize: '2.5rem', color: '#374151' }}>Secret Messages! </h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: '#2563eb' }}>
-                {message}
-            </p>
+            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#2563eb' }}>SELECT AN AN OPTION BELOW</p>
+            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Embed a message into an image:</p>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>Embed a message into an image:</p>
             <button
                 onClick={goToCreate}
                 style={{
@@ -50,7 +48,9 @@ export default function Home() {
                 CREATE
             </button>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>Unlock a message using an image:</p>
+
+            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Unlock a message using an image:</p>
+
             <button
                 onClick={goToView}
                 style={{
@@ -67,7 +67,8 @@ export default function Home() {
                 VIEW
             </button>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>Manage your existing images/messages:</p>
+            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Manage your existing images/messages:</p>
+
             <button
                 onClick={goToDelete}
                 style={{
@@ -85,7 +86,7 @@ export default function Home() {
             </button>
 
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>After embedding your message, use a platform of your choice to share the associated image for others to unlock your message!</p>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb' }}>After embedding your message, use a platform of your choice to share the associated image for others to unlock your message!</p>
 
         </main>
     );
