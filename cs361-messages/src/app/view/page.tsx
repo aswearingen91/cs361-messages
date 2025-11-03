@@ -1,5 +1,6 @@
 'use client'; // 👈 Required for using browser APIs and event handlers
 import { useRouter } from 'next/navigation'
+import FileUploader from "@/app/components/FileUploader";
 
 export default function Home() {
 
@@ -42,7 +43,10 @@ export default function Home() {
 
             <h1 style={{ marginTop: '4rem', fontSize: '2.5rem', color: '#374151' }}>View an Existing Message</h1>
 
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>1) Select an image:</p>
+            <div>
+                <h1 style={{marginTop: '2rem', fontSize: '1.5rem', color: '#374151'}}>1) Select an image:</h1>
+                <FileUploader/>
+            </div>
 
             <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>2) Click view:</p>
 
