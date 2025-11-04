@@ -1,96 +1,42 @@
-"use client";
-import { useState } from "react";
+'use client';
 
-export default function FileUploader() {
-    const [file, setFile] = useState<File | null>(null);
-    const [uploading, setUploading] = useState(false);
-    const [message, setMessage] = useState("");
+import { ChangeEvent, useState } from 'react';
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            setFile(e.target.files[0]);
-        }
-    };
+interface FileUploaderProps {
+    onFileSelect: (file: File) => void;
+}
 
-    const handleUpload = async () => {
-        if (!file) {
-            setMessage("Please select a file first.");
+export default function FileUploader({ onFileSelect }: FileUploaderProps) {
+    const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files || e.target.files.length === 0) {
+            setSelectedFileName(null);
             return;
         }
 
-        const formData = new FormData();
-        formData.append("file", file);
-
-        setUploading(true);
-        setMessage("");
-
-        try {
-            const res = await fetch("/api/upload", {
-                method: "POST",
-                body: formData,
-            });
-
-            if (!res.ok) throw new Error("Upload failed");
-            const data = await res.json();
-            setMessage(`✅ File uploaded: ${data.filename}`);
-            setFile(null); // Clear selected file after upload
-        } catch (err) {
-            console.error(err);
-            setMessage("❌ Upload failed.");
-        } finally {
-            setUploading(false);
-        }
+        const file = e.target.files[0];
+        setSelectedFileName(file.name);
+        onFileSelect(file);
     };
 
     return (
-        <div style={{ maxWidth: "400px", margin: "2rem auto", textAlign: "center" }}>
-            {/* Hidden file input */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'start', marginTop: '1rem' }}>
             <input
                 type="file"
-                id="fileInput"
+                accept="image/*"
                 onChange={handleFileChange}
-                style={{ display: "none" }}
+                style={{
+                    padding: '0.5rem',
+                    fontSize: '1rem',
+                    borderRadius: '0.5rem',
+                    border: '1px solid #d1d5db',
+                }}
             />
-
-            {/* Styled file selector button */}
-            <label
-                htmlFor="fileInput"
-                style={{
-                    display: "block",
-                    padding: "1rem",
-                    border: "2px dashed #3b82f6",
-                    borderRadius: "0.5rem",
-                    cursor: "pointer",
-                    backgroundColor: "#f0f9ff",
-                    color: "#1e3a8a",
-                    fontWeight: "bold",
-                    marginBottom: "1rem",
-                }}
-            >
-                {file ? `📄 ${file.name}` : "CLICK TO SELECT AN IMAGE"}
-            </label>
-
-            {/* Upload button */}
-            <button
-                onClick={handleUpload}
-                disabled={!file || uploading}
-                style={{
-                    width: "100%",
-                    backgroundColor: "#3b82f6",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "0.5rem",
-                    padding: "0.75rem 1.5rem",
-                    cursor: "pointer",
-                    fontSize: "1rem",
-                }}
-            >
-                {uploading ? "Uploading..." : "Upload"}
-            </button>
-
-            {/* Message */}
-            {message && (
-                <p style={{ marginTop: "1rem", fontWeight: "bold", color:"black" }}>{message}</p>
+            {selectedFileName && (
+                <span style={{ marginTop: '0.5rem', fontSize: '0.9rem', color: '#374151' }}>
+          Selected file: {selectedFileName}
+        </span>
             )}
         </div>
     );

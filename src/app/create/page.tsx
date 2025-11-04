@@ -1,45 +1,43 @@
 'use client';
-import { useState } from 'react'; // 👈 Import useState
-import { useRouter } from 'next/navigation'
-import FileUploader from "../components/FileUploader";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import FileUploader from '../components/FileUploader';
 
-export default function Home() {
+export default function CreatePage() {
     const router = useRouter();
-    const [message, setMessage] = useState(''); // 👈 State for the input
-    const [uploading, setUploading] = useState(false); // Optional if you want to track upload
+    const [message, setMessage] = useState('');           // Status / uploaded file info
+    const [uploading, setUploading] = useState(false);    // Uploading state
+    const [file, setFile] = useState<File | null>(null); // Selected file
 
-    const goToDelete = () => {
-        router.push('/delete')
-    }
-    const goToHome = () => {
-        router.push('/')
-    }
+    const goToDelete = () => router.push('/delete');
+    const goToHome = () => router.push('/');
 
     const handleUpload = async () => {
-        let file = null;
         if (!file) {
-            setMessage("Please select a file first.");
+            setMessage("❌ Please select a file first.");
             return;
         }
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
         setUploading(true);
-        setMessage("");
+        setMessage('');
 
         try {
-            const res = await fetch("/api/upload", {
-                method: "POST",
+            const res = await fetch('/api/upload', {
+                method: 'POST',
                 body: formData,
             });
 
-            if (!res.ok) throw new Error("Upload failed");
+            if (!res.ok) throw new Error('Upload failed');
             const data = await res.json();
-            setMessage(`✅ File uploaded: ${data.filename}`);
+
+            // Display filename if returned by API, otherwise URL
+            setMessage(`✅ File uploaded: ${data.filename ?? data.url}`);
         } catch (err) {
             console.error(err);
-            setMessage("❌ Upload failed.");
+            setMessage('❌ Upload failed.');
         } finally {
             setUploading(false);
         }
@@ -65,7 +63,6 @@ export default function Home() {
                     border: 'none',
                     borderRadius: '0.5rem',
                     padding: '0.75rem 1.5rem',
-                    alignItems: 'left',
                     cursor: 'pointer',
                     fontSize: '1rem'
                 }}
@@ -73,11 +70,14 @@ export default function Home() {
                 RETURN HOME
             </button>
 
-            <h1 style={{marginTop: '4rem', fontSize: '2.5rem', color: '#374151'}}>Create a Secret Message </h1>
+            <h1 style={{ marginTop: '4rem', fontSize: '2.5rem', color: '#374151' }}>
+                Create a Secret Message
+            </h1>
 
-            <p style={{marginTop: '2rem', fontSize: '1.5rem', color: '#374151'}}>1) Type your message:</p>
+            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
+                1) Type your message:
+            </p>
 
-            {/* 👈 Add the input box */}
             <input
                 type="text"
                 value={message}
@@ -95,10 +95,36 @@ export default function Home() {
             />
 
             <div>
-                <h1 style={{marginTop: '2rem', fontSize: '1.5rem', color: '#374151'}}>2) Select an image:</h1>
-                <FileUploader/>
+                <h2 style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
+                    2) Select an image:
+                </h2>
+
+                {/* Pass setFile callback to FileUploader */}
+                <FileUploader onFileSelect={(f: File) => setFile(f)} />
+
+                <button
+                    onClick={handleUpload}
+                    disabled={uploading || !file}
+                    style={{
+                        marginTop: '1rem',
+                        backgroundColor: '#10b981',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '0.5rem',
+                        padding: '0.75rem 1.5rem',
+                        cursor: 'pointer',
+                        fontSize: '1rem'
+                    }}
+                >
+                    {uploading ? 'Uploading...' : 'Upload'}
+                </button>
             </div>
 
+            {message && (
+                <p style={{ marginTop: '1rem', fontSize: '1rem', color: '#374151' }}>
+                    {message}
+                </p>
+            )}
         </main>
     );
 }
