@@ -99,23 +99,6 @@ export default function Home() {
                 <FileUploader/>
             </div>
 
-            <p style={{marginTop: '2rem', fontSize: '1.5rem', color: '#374151'}}>3) Click create:</p>
-
-            <button
-                onClick={goToDelete}
-                style={{
-                    marginTop: '2rem',
-                    backgroundColor: '#3b82f6',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '0.5rem',
-                    padding: '0.75rem 1.5rem',
-                    cursor: 'pointer',
-                    fontSize: '1rem'
-                }}
-            >
-                CREATE
-            </button>
         </main>
     );
 }
