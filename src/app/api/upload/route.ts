@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { v4 as uuidv4 } from "uuid";
-import { db } from "@/lib/data/db"; // Your centralized Postgres pool
+import { db } from "@/lib/db"; // Prisma client
 import { s3PutObject, getS3Url } from "@/lib/s3";
 
 export async function POST(req: Request) {
@@ -18,33 +18,33 @@ export async function POST(req: Request) {
         const extension = file.name.split(".").pop();
         const s3Key = `${fileUUID}.${extension}`;
 
+        // Convert to Buffer and hash it
         const fileBuffer = Buffer.from(await file.arrayBuffer());
-
-        // Compute SHA-256 hash
         const sha256sum = crypto.createHash("sha256").update(fileBuffer).digest("hex");
 
-        // Upload to S3
+        // Upload to S3 (immutably)
         await s3PutObject(s3Key, fileBuffer, file.type);
 
-        // Generate URL using centralized function
-        const s3Url = getS3Url(s3Key);
+        // Get S3 URL (ensure it's a string)
+        const s3Url = await getS3Url(s3Key);
 
-        // Insert into Postgres using centralized data access
-        const client = await db.connect();
-        try {
-            await client.query(
-                `INSERT INTO "Upload"(uuid, s3_path, sha256sum) VALUES($1, $2, $3)`,
-                [fileUUID, s3Url, sha256sum]
-            );
-        } finally {
-            client.release();
-        }
+
+        // Record in Postgres via Prisma transaction
+        const uploadRecord = await db.$transaction(async (tx) => {
+            return await tx.upload.create({
+                data: {
+                    uuid: fileUUID,
+                    s3_path: s3Url,
+                    sha256sum,
+                },
+            });
+        });
 
         return NextResponse.json({
-            uuid: fileUUID,
-            url: s3Url,
+            uuid: uploadRecord.uuid,
+            url: uploadRecord.s3_path,
             sha256sum,
-            filename: file.name, // include original filename for frontend
+            filename: file.name,
         });
     } catch (err) {
         console.error("Upload error:", err);
