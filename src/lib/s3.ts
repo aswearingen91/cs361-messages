@@ -61,4 +61,43 @@ export async function getS3Url(s3Key: string): Promise<string> {
     }
 
     return `https://${BUCKET_NAME}.s3.${region}.amazonaws.com/${s3Key}`;
+
+
 }
+
+export async function getS3Image(s3_path: string): Promise<Buffer> {
+    // Example: https://aswearingen-cs361.s3.us-west-2.amazonaws.com/81b99c3a-a682-4444-8386-d5bd46bc5731.png
+    const url = new URL(s3_path);
+
+    // Extract bucket name and region from hostname
+    // Hostname format: <bucket>.s3.<region>.amazonaws.com
+    const hostParts = url.hostname.split(".");
+    const bucket = hostParts[0]; // "aswearingen-cs361"
+    const key = decodeURIComponent(url.pathname.slice(1)); // remove leading '/'
+
+    const command = new GetObjectCommand({
+        Bucket: bucket,
+        Key: key,
+    });
+
+    const response = await s3.send(command);
+
+    if (!response.Body) {
+        throw new Error("S3 object has no body");
+    }
+
+    // Convert the stream to a Buffer (images are binary)
+    const chunks: Buffer[] = [];
+    for await (const chunk of response.Body as any) {
+        chunks.push(chunk);
+    }
+
+    return Buffer.concat(chunks);
+}
+
+export async function getS3ImageBase64(s3_path: string): Promise<string> {
+    const imageBuffer = await getS3Image(s3_path);
+    const base64 = imageBuffer.toString("base64");
+    return `data:image/jpeg;base64,${base64}`; // change MIME type if needed
+}
+
