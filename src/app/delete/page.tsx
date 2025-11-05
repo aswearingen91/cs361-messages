@@ -76,23 +76,29 @@ export default function UploadListPage() {
 
     // Undelete handler
     const handleUndelete = async (uuid: string) => {
-        const toastId = toast.loading('Restoring...');
+        const toastId = toast.loading("Restoring...");
+
         try {
-            const res = await fetch('/api/undelete', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const res = await fetch("/api/undelete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ uuid }),
             });
-            if (!res.ok) throw new Error('Failed to undelete');
 
-            const restored = await res.json();
-            setUploads((prev) => [restored.upload, ...prev]);
-            toast.success('🪄 Restored successfully', { id: toastId });
+            if (!res.ok) throw new Error("Failed to undelete");
+
+            // ✅ Re-fetch updated uploads (to get fresh presigned URLs)
+            const listRes = await fetch("/api/list");
+            const listData = await listRes.json();
+            setUploads(listData.uploads || []);
+
+            toast.success("Image restored!", { id: toastId });
         } catch (err) {
             console.error(err);
-            toast.error('❌ Could not restore upload', { id: toastId });
+            toast.error("Failed to restore image", { id: toastId });
         }
     };
+
 
     if (loading)
         return (
