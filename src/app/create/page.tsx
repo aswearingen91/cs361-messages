@@ -1,28 +1,38 @@
 'use client';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import FileUploader from '../components/FileUploader';
 
 export default function CreatePage() {
     const router = useRouter();
-    const [message, setMessage] = useState('');           // Status / uploaded file info
-    const [uploading, setUploading] = useState(false);    // Uploading state
-    const [file, setFile] = useState<File | null>(null); // Selected file
+
+    // separate states for clarity
+    const [userMessage, setUserMessage] = useState('');    // user's secret message
+    const [statusMessage, setStatusMessage] = useState(''); // upload result/status
+    const [uploading, setUploading] = useState(false);      // uploading state
+    const [file, setFile] = useState<File | null>(null);    // selected file
 
     const goToDelete = () => router.push('/delete');
     const goToHome = () => router.push('/');
 
     const handleUpload = async () => {
         if (!file) {
-            setMessage("❌ Please select a file first.");
+            setStatusMessage('❌ Please select a file first.');
+            return;
+        }
+
+        if (!userMessage.trim()) {
+            setStatusMessage('❌ Please enter a message.');
             return;
         }
 
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('message', userMessage); // ✅ include message field
 
         setUploading(true);
-        setMessage('');
+        setStatusMessage('');
 
         try {
             const res = await fetch('/api/upload', {
@@ -33,27 +43,29 @@ export default function CreatePage() {
             if (!res.ok) throw new Error('Upload failed');
             const data = await res.json();
 
-            // Display filename if returned by API, otherwise URL
-            setMessage(`✅ File uploaded: ${data.filename ?? data.url}`);
+            // Display filename or URL
+            setStatusMessage(`✅ File uploaded: ${data.filename ?? data.url}`);
         } catch (err) {
             console.error(err);
-            setMessage('❌ Upload failed.');
+            setStatusMessage('❌ Upload failed.');
         } finally {
             setUploading(false);
         }
     };
 
     return (
-        <main style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem',
-            backgroundColor: '#f9fafb',
-            fontFamily: 'sans-serif'
-        }}>
+        <main
+            style={{
+                minHeight: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2rem',
+                backgroundColor: '#f9fafb',
+                fontFamily: 'sans-serif',
+            }}
+        >
             <button
                 onClick={goToHome}
                 style={{
@@ -64,7 +76,7 @@ export default function CreatePage() {
                     borderRadius: '0.5rem',
                     padding: '0.75rem 1.5rem',
                     cursor: 'pointer',
-                    fontSize: '1rem'
+                    fontSize: '1rem',
                 }}
             >
                 RETURN HOME
@@ -80,8 +92,8 @@ export default function CreatePage() {
 
             <input
                 type="text"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                value={userMessage}
+                onChange={(e) => setUserMessage(e.target.value)}
                 placeholder="Enter your secret message"
                 style={{
                     marginTop: '1rem',
@@ -90,7 +102,7 @@ export default function CreatePage() {
                     color: '#374151',
                     borderRadius: '0.5rem',
                     border: '1px solid #d1d5db',
-                    width: '300px'
+                    width: '300px',
                 }}
             />
 
@@ -99,7 +111,7 @@ export default function CreatePage() {
                     2) Select an image:
                 </h2>
 
-                {/* Pass setFile callback to FileUploader */}
+                {/* FileUploader passes file to parent */}
                 <FileUploader onFileSelect={(f: File) => setFile(f)} />
 
                 <button
@@ -113,16 +125,22 @@ export default function CreatePage() {
                         borderRadius: '0.5rem',
                         padding: '0.75rem 1.5rem',
                         cursor: 'pointer',
-                        fontSize: '1rem'
+                        fontSize: '1rem',
                     }}
                 >
                     {uploading ? 'Uploading...' : 'Upload'}
                 </button>
             </div>
 
-            {message && (
-                <p style={{ marginTop: '1rem', fontSize: '1rem', color: '#374151' }}>
-                    {message}
+            {statusMessage && (
+                <p
+                    style={{
+                        marginTop: '1rem',
+                        fontSize: '1rem',
+                        color: statusMessage.startsWith('✅') ? '#16a34a' : '#dc2626',
+                    }}
+                >
+                    {statusMessage}
                 </p>
             )}
         </main>
