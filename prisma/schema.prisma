@@ -12,7 +12,8 @@ model Upload {
   uuid       String   @unique
   s3_path    String
   sha256sum  String
-  message    String   // 👈 required, no default
+  message    String   //  required, no default
   created_at DateTime @default(now())
+  deleted    Boolean @default(false)
 }
 

@@ -9,7 +9,7 @@ export async function createUpload({
     s3_path: string;
     sha256sum: string;
 }) {
-    // ✅ Use Prisma client, not pg Pool
+    //  Use Prisma client, not pg Pool
     return await db.upload.create({
         data: { uuid, s3_path, sha256sum },
     });
