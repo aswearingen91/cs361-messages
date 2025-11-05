@@ -1,46 +1,37 @@
+// /app/api/delete/route.ts
 import { NextResponse } from "next/server";
-import crypto from "crypto";
-import { v4 as uuidv4 } from "uuid";
-import { db } from "@/lib/db"; // Prisma client
-import {s3PutObject, getS3Url, s3GetObject, getS3ImageBase64} from "@/lib/s3";
+import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
     try {
-        const formData = await req.formData();
-        const sha256sum = formData.get("sha256sum") as string;
+        const { sha256sum } = await req.json(); // ✅ use req.json(), not formData()
 
         if (!sha256sum) {
-            return NextResponse.json({ error: "Checksum not provided can not delete." }, { status: 400 });
+            return NextResponse.json(
+                { error: "Missing sha256sum" },
+                { status: 400 }
+            );
         }
 
-        //
-        const uploads = await db.upload.findMany({
-            where: {
-                sha256sum: {
-                    equals: sha256sum,
-                },
-            },
+        // Soft-delete by setting `deleted` to true
+        const upload = await db.upload.updateMany({
+            where: { sha256sum },
+            data: { deleted: true },
         });
 
-        const uuid = uploads[0].uuid;
+        if (upload.count === 0) {
+            return NextResponse.json(
+                { error: "Upload not found" },
+                { status: 404 }
+            );
+        }
 
-
-        // Get S3 URL
-        //const imageFile = await getS3ImageBase64(imagePath);
-        await db.upload.updateMany({
-            data: {
-                deleted: true,
-            },
-            where: {
-                sha256sum: {
-                    equals: sha256sum,
-                },
-            },
-        });
-
-        return NextResponse.json({});
+        return NextResponse.json({ success: true });
     } catch (err) {
         console.error("Encountered error while deleting image:", err);
-        return NextResponse.json({ error: "Could not delete the image." }, { status: 500 });
+        return NextResponse.json(
+            { error: "Failed to delete image" },
+            { status: 500 }
+        );
     }
 }
