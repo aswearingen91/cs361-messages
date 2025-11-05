@@ -6,15 +6,10 @@ import FileUploader from '../components/FileUploader';
 
 export default function CreatePage() {
     const router = useRouter();
-
-    // separate states for clarity
-    const [userMessage, setUserMessage] = useState('');    // user's secret message
-    const [statusMessage, setStatusMessage] = useState(''); // upload result/status
-    const [uploading, setUploading] = useState(false);      // uploading state
-    const [file, setFile] = useState<File | null>(null);    // selected file
-
-    const goToDelete = () => router.push('/delete');
-    const goToHome = () => router.push('/');
+    const [userMessage, setUserMessage] = useState('');
+    const [statusMessage, setStatusMessage] = useState('');
+    const [uploading, setUploading] = useState(false);
+    const [file, setFile] = useState<File | null>(null);
 
     const handleUpload = async () => {
         if (!file) {
@@ -29,7 +24,7 @@ export default function CreatePage() {
 
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('message', userMessage); // ✅ include message field
+        formData.append('message', userMessage);
 
         setUploading(true);
         setStatusMessage('');
@@ -43,7 +38,6 @@ export default function CreatePage() {
             if (!res.ok) throw new Error('Upload failed');
             const data = await res.json();
 
-            // Display filename or URL
             setStatusMessage(`✅ File uploaded: ${data.filename ?? data.url}`);
         } catch (err) {
             console.error(err);
@@ -60,18 +54,17 @@ export default function CreatePage() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'center',
-                padding: '2rem',
+                justifyContent: 'flex-start',
+                padding: '4rem 1.5rem 2rem', // ⬅️ reduced from 6rem to 4rem
                 backgroundColor: '#f9fafb',
                 fontFamily: 'sans-serif',
             }}
         >
-
-            <h1 style={{ marginTop: '4rem', fontSize: '2.5rem', color: '#374151' }}>
+            <h1 style={{ marginTop: '0.5rem', fontSize: '2.25rem', color: '#374151' }}>
                 Create a Secret Message
             </h1>
 
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
+            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: '#374151' }}>
                 1) Type your message:
             </p>
 
@@ -81,7 +74,7 @@ export default function CreatePage() {
                 onChange={(e) => setUserMessage(e.target.value)}
                 placeholder="Enter your secret message"
                 style={{
-                    marginTop: '1rem',
+                    marginTop: '0.75rem',
                     padding: '0.5rem 1rem',
                     fontSize: '1rem',
                     color: '#374151',
@@ -92,11 +85,10 @@ export default function CreatePage() {
             />
 
             <div>
-                <h2 style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
+                <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
                     2) Select an image:
                 </h2>
 
-                {/* FileUploader passes file to parent */}
                 <FileUploader onFileSelect={(f: File) => setFile(f)} />
 
                 <button
@@ -120,7 +112,7 @@ export default function CreatePage() {
             {statusMessage && (
                 <p
                     style={{
-                        marginTop: '1rem',
+                        marginTop: '0.75rem',
                         fontSize: '1rem',
                         color: statusMessage.startsWith('✅') ? '#16a34a' : '#dc2626',
                     }}
