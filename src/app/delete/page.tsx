@@ -47,22 +47,23 @@ export default function UploadListPage() {
             setUploads((prev) => prev.filter((u) => u.sha256sum !== upload.sha256sum));
             toast.success('💨 Deleted', { id: toastId });
 
-            // Show undo toast for 5 seconds
-            toast((t) => (
-                <span>
-          Deleted "{upload.message}"
-          <button
-              className="text-blue-600 underline ml-2"
-              onClick={async () => {
-                  toast.dismiss(t.id);
-                  await handleUndelete(upload.uuid);
-              }}
-          >
-            Undo
-          </button>
-        </span>
-            ), { duration: 5000 });
-
+            toast(
+                (t) => (
+                    <span>
+            Deleted "{upload.message}"
+            <button
+                className="text-blue-600 underline ml-2"
+                onClick={async () => {
+                    toast.dismiss(t.id);
+                    await handleUndelete(upload.uuid);
+                }}
+            >
+              Undo
+            </button>
+          </span>
+                ),
+                { duration: 5000 }
+            );
         } catch (err) {
             console.error(err);
             toast.error('❌ Failed to delete upload', { id: toastId });
@@ -83,7 +84,6 @@ export default function UploadListPage() {
 
             if (!res.ok) throw new Error('Failed to undelete');
 
-            // Refresh uploads to get new presigned URLs
             const listRes = await fetch('/api/list');
             const listData = await listRes.json();
             setUploads(listData.uploads || []);
@@ -103,12 +103,24 @@ export default function UploadListPage() {
         );
 
     return (
-        <main className="min-h-screen bg-gray-50 p-8 relative">
+        <main
+            className="min-h-screen bg-gray-50 flex flex-col items-center justify-start"
+            style={{
+                paddingTop: '4rem', // 👈 matches Home & View page spacing
+                paddingBottom: '2rem',
+                paddingLeft: '2rem',
+                paddingRight: '2rem',
+            }}
+        >
             <Toaster position="top-right" />
 
-            <h1 className="text-3xl font-bold text-gray-800 mb-6 text-center">
-                Uploaded Messages
+            <h1 style={{ fontSize: '2rem', color: '#374151', textAlign: 'center' }}>
+                Current Existing Messages
             </h1>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
+                TO DELETE AN ITEM CLICK ITS ASSOCIATED DELETE BUTTON AND FOLLOW THE PROMPTS.
+            </p>
+
 
             {uploads.length === 0 ? (
                 <p className="text-center text-gray-500">No uploads found.</p>

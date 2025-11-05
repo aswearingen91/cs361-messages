@@ -64,9 +64,9 @@ export default function CreatePage() {
                 Create a Secret Message
             </h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: '#374151' }}>
+            <h2 style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>
                 1) Type your message:
-            </p>
+            </h2>
 
             <input
                 type="text"
@@ -85,7 +85,7 @@ export default function CreatePage() {
             />
 
             <div>
-                <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
+                <h2 style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
                     2) Select an image:
                 </h2>
 
@@ -120,6 +120,10 @@ export default function CreatePage() {
                     {statusMessage}
                 </p>
             )}
+
+
+            <p style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>Once your message is created share the associated image with others for them to unlock your message!</p>
+
         </main>
     );
 }

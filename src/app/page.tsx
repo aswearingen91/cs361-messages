@@ -21,21 +21,22 @@ export default function Home() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
-            padding: '2rem',
+
+            padding: '0rem',
+            justifyContent: 'flex-start',
+            paddingTop: '4rem', // or smaller, like '2rem'
             backgroundColor: '#f9fafb',
             fontFamily: 'sans-serif'
         }}>
-            <h1 style={{ fontSize: '2.5rem', color: '#374151' }}>Create, View or Delete</h1>
-            <h1 style={{ fontSize: '2.5rem', color: '#374151' }}>Secret Messages! </h1>
+            <h1 style={{ fontSize: '2rem', color: '#374151'}}>Create, View or Delete Secret Messages!</h1>
 
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#2563eb' }}>SELECT AN AN OPTION BELOW</p>
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Embed a message into an image:</p>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb' }}>SELECT AN AN OPTION BELOW</p>
+            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>To embed a message into an image:</h2>
 
             <button
                 onClick={goToCreate}
                 style={{
-                    marginTop: '2rem',
+                    marginTop: '0rem',
                     backgroundColor: '#3b82f6',
                     color: 'white',
                     border: 'none',
@@ -49,12 +50,12 @@ export default function Home() {
             </button>
 
 
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Unlock a message using an image:</p>
+            <h2 style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#374151' }}>To unlock a message using an image:</h2>
 
             <button
                 onClick={goToView}
                 style={{
-                    marginTop: '2rem',
+                    marginTop: '0rem',
                     backgroundColor: '#3b82f6',
                     color: 'white',
                     border: 'none',
@@ -67,12 +68,12 @@ export default function Home() {
                 VIEW
             </button>
 
-            <p style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>Manage your existing images/messages:</p>
+            <h2 style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#374151' }}>To manage your existing images/messages:</h2>
 
             <button
                 onClick={goToDelete}
                 style={{
-                    marginTop: '2rem',
+                    marginTop: '0rem',
                     backgroundColor: '#3b82f6',
                     color: 'white',
                     border: 'none',
@@ -86,7 +87,7 @@ export default function Home() {
             </button>
 
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb' }}>After embedding your message, use a platform of your choice to share the associated image for others to unlock your message!</p>
+            <p style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>After embedding your message, use a platform of your choice to share the associated image for others to unlock your message!</p>
 
         </main>
     );

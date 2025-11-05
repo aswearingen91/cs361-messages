@@ -46,32 +46,41 @@ export default function ViewPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'flex-start',
-                padding: '1rem 1rem 2rem', // ⬅️ drastically reduced top padding
+                justifyContent: 'flex-start', // 👈 match Home layout
+                paddingTop: '4rem', // 👈 same top spacing as Home
+                paddingBottom: '2rem',
                 backgroundColor: '#f9fafb',
                 fontFamily: 'sans-serif',
             }}
         >
-            <h1 style={{ marginTop: '0.5rem', fontSize: '2rem', color: '#374151' }}>
+            <h1 style={{ fontSize: '2rem', color: '#374151' }}>
                 View an Existing Message
             </h1>
 
-            <div style={{ textAlign: 'center', marginTop: '0.75rem' }}>
-                <h2 style={{ fontSize: '1.25rem', color: '#374151', marginBottom: '0.25rem' }}>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
+                TO UNLOCK A SECRET MESSAGE FOLLOW THE STEPS BELOW
+            </p>
+            <h2 style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#374151', textAlign: 'center'}}>
+                The image you use must already have an existing message associated with it.
+            </h2>
+
+
+            <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                <h2 style={{ fontSize: '1.5rem', color: '#374151', marginBottom: '0.25rem' }}>
                     1) Select an image:
                 </h2>
                 <FileUploader onFileSelect={setFile} />
             </div>
 
-            <p style={{ marginTop: '0.75rem', fontSize: '1.1rem', color: '#374151' }}>
+            <h2 style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>
                 2) Click view:
-            </p>
+            </h2>
 
             <button
                 onClick={handleView}
                 disabled={uploading}
                 style={{
-                    marginTop: '0.5rem',
+                    marginTop: '0.75rem',
                     backgroundColor: uploading ? '#9ca3af' : '#3b82f6',
                     color: 'white',
                     border: 'none',
@@ -85,14 +94,14 @@ export default function ViewPage() {
                 {uploading ? 'Processing...' : 'View Message'}
             </button>
 
-            <p style={{ marginTop: '0.75rem', fontSize: '1.1rem', color: '#374151' }}>
+            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
                 3) View secret message output:
-            </p>
+            </h2>
 
             {statusMessage && (
                 <p
                     style={{
-                        marginTop: '0.5rem',
+                        marginTop: '0.75rem',
                         fontSize: '1rem',
                         color: statusMessage.startsWith('✅') ? '#16a34a' : '#dc2626',
                         maxWidth: '600px',
