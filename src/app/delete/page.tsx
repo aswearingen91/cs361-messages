@@ -8,7 +8,7 @@ export default function UploadListPage() {
     const [uploads, setUploads] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleting, setDeleting] = useState<string | null>(null);
-    const [confirming, setConfirming] = useState<string | null>(null); // track confirmation modal
+    const [confirming, setConfirming] = useState<string | null>(null);
 
     // Fetch uploads
     useEffect(() => {
@@ -45,27 +45,24 @@ export default function UploadListPage() {
             if (!res.ok) throw new Error('Failed to delete upload');
 
             setUploads((prev) => prev.filter((u) => u.sha256sum !== upload.sha256sum));
-
             toast.success('💨 Deleted', { id: toastId });
 
-            // Show undo toast for 5s
-            const undoToast = toast(
-                (t) => (
-                    <span>
-            Deleted "{upload.message}"&nbsp;
-                        <button
-                            className="text-blue-600 underline ml-2"
-                            onClick={async () => {
-                                toast.dismiss(t.id);
-                                await handleUndelete(upload.uuid);
-                            }}
-                        >
-              Undo
-            </button>
-          </span>
-                ),
-                { duration: 5000 }
-            );
+            // Show undo toast for 5 seconds
+            toast((t) => (
+                <span>
+          Deleted "{upload.message}"
+          <button
+              className="text-blue-600 underline ml-2"
+              onClick={async () => {
+                  toast.dismiss(t.id);
+                  await handleUndelete(upload.uuid);
+              }}
+          >
+            Undo
+          </button>
+        </span>
+            ), { duration: 5000 });
+
         } catch (err) {
             console.error(err);
             toast.error('❌ Failed to delete upload', { id: toastId });
@@ -76,29 +73,27 @@ export default function UploadListPage() {
 
     // Undelete handler
     const handleUndelete = async (uuid: string) => {
-        const toastId = toast.loading("Restoring...");
-
+        const toastId = toast.loading('Restoring...');
         try {
-            const res = await fetch("/api/undelete", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const res = await fetch('/api/undelete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ uuid }),
             });
 
-            if (!res.ok) throw new Error("Failed to undelete");
+            if (!res.ok) throw new Error('Failed to undelete');
 
-            // ✅ Re-fetch updated uploads (to get fresh presigned URLs)
-            const listRes = await fetch("/api/list");
+            // Refresh uploads to get new presigned URLs
+            const listRes = await fetch('/api/list');
             const listData = await listRes.json();
             setUploads(listData.uploads || []);
 
-            toast.success("Image restored!", { id: toastId });
+            toast.success('Image restored!', { id: toastId });
         } catch (err) {
             console.error(err);
-            toast.error("Failed to restore image", { id: toastId });
+            toast.error('Failed to restore image', { id: toastId });
         }
     };
-
 
     if (loading)
         return (
@@ -118,39 +113,29 @@ export default function UploadListPage() {
             {uploads.length === 0 ? (
                 <p className="text-center text-gray-500">No uploads found.</p>
             ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="card-grid">
                     {uploads.map((upload, index) => (
                         <motion.div
                             key={upload.sha256sum}
-                            className="bg-white shadow-md rounded-2xl p-4 flex flex-col items-center"
+                            className="card"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.05 }}
                         >
-                            <img
-                                src={upload.image_url}
-                                alt={upload.message}
-                                className="w-full h-64 object-cover rounded-xl mb-4"
-                            />
-                            <p className="text-lg font-medium text-gray-800 mb-2 text-center">
-                                {upload.message}
-                            </p>
-                            <p className="text-sm text-gray-500 mb-4">
+                            <img src={upload.image_url} alt={upload.message} />
+                            <p className="message">{upload.message}</p>
+                            <p className="timestamp">
                                 {new Date(upload.created_at).toLocaleString()}
                             </p>
                             <button
+                                className="delete"
                                 onClick={() => setConfirming(upload.sha256sum)}
                                 disabled={deleting === upload.sha256sum}
-                                className={`w-full py-2 rounded-md font-semibold transition ${
-                                    deleting === upload.sha256sum
-                                        ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-red-500 hover:bg-red-600 text-white'
-                                }`}
                             >
                                 {deleting === upload.sha256sum ? 'Deleting...' : 'Delete'}
                             </button>
 
-                            {/* 🫣 “Coward” confirmation modal */}
+                            {/* 🫣 Confirmation modal */}
                             <AnimatePresence>
                                 {confirming === upload.sha256sum && (
                                     <motion.div

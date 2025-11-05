@@ -66,21 +66,6 @@ export default function CreatePage() {
                 fontFamily: 'sans-serif',
             }}
         >
-            <button
-                onClick={goToHome}
-                style={{
-                    marginTop: '2rem',
-                    backgroundColor: '#3b82f6',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '0.5rem',
-                    padding: '0.75rem 1.5rem',
-                    cursor: 'pointer',
-                    fontSize: '1rem',
-                }}
-            >
-                RETURN HOME
-            </button>
 
             <h1 style={{ marginTop: '4rem', fontSize: '2.5rem', color: '#374151' }}>
                 Create a Secret Message
