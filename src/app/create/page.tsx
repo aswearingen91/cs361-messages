@@ -1,15 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import FileUploader from '../components/FileUploader';
 
 export default function CreatePage() {
-    const router = useRouter();
     const [userMessage, setUserMessage] = useState('');
     const [statusMessage, setStatusMessage] = useState('');
     const [uploading, setUploading] = useState(false);
     const [file, setFile] = useState<File | null>(null);
+
+    // 🧩 Used to reset FileUploader by changing its key
+    const [uploaderKey, setUploaderKey] = useState(0);
 
     const handleUpload = async () => {
         if (!file) {
@@ -35,13 +36,28 @@ export default function CreatePage() {
                 body: formData,
             });
 
-            if (!res.ok) throw new Error('Upload failed');
+            if (res.status === 409) {
+                setStatusMessage('⚠️ This image has already been used. Please select a new one.');
+                return;
+            }
+
+            if (!res.ok) {
+                const text = await res.text();
+                console.error('Upload failed response:', text);
+                throw new Error('Upload failed');
+            }
+
             const data = await res.json();
 
-            setStatusMessage(`✅ File uploaded: ${data.filename ?? data.url}`);
+            setStatusMessage(`✅ Message created successfully for image: ${data.filename ?? 'your file'}`);
+
+            // 🧹 Reset input + file + uploader UI
+            setUserMessage('');
+            setFile(null);
+            setUploaderKey(prev => prev + 1); // re-renders FileUploader to clear selection
         } catch (err) {
             console.error(err);
-            setStatusMessage('❌ Upload failed.');
+            setStatusMessage('❌ Upload failed. Please try again.');
         } finally {
             setUploading(false);
         }
@@ -55,7 +71,7 @@ export default function CreatePage() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                padding: '4rem 1.5rem 2rem', // ⬅️ reduced from 6rem to 4rem
+                padding: '4rem 1.5rem 2rem',
                 backgroundColor: '#f9fafb',
                 fontFamily: 'sans-serif',
             }}
@@ -63,7 +79,8 @@ export default function CreatePage() {
             <h1 style={{ marginTop: '0.5rem', fontSize: '2.25rem', color: '#374151' }}>
                 Create a Secret Message
             </h1>
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
+
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center' }}>
                 TO CREATE A SECRET MESSAGE FOLLOW THE STEPS BELOW
             </p>
 
@@ -92,7 +109,8 @@ export default function CreatePage() {
                     2) Select an image:
                 </h2>
 
-                <FileUploader onFileSelect={(f: File) => setFile(f)} />
+                {/* 🪄 Key ensures the uploader resets */}
+                <FileUploader key={uploaderKey} onFileSelect={(f: File) => setFile(f)} />
 
                 <button
                     onClick={handleUpload}
@@ -104,8 +122,9 @@ export default function CreatePage() {
                         border: 'none',
                         borderRadius: '0.5rem',
                         padding: '0.75rem 1.5rem',
-                        cursor: 'pointer',
+                        cursor: uploading ? 'not-allowed' : 'pointer',
                         fontSize: '1rem',
+                        opacity: uploading ? 0.7 : 1,
                     }}
                 >
                     {uploading ? 'Uploading...' : 'Upload'}
@@ -117,16 +136,26 @@ export default function CreatePage() {
                     style={{
                         marginTop: '0.75rem',
                         fontSize: '1rem',
+                        textAlign: 'center',
                         color: statusMessage.startsWith('✅') ? '#16a34a' : '#dc2626',
+                        maxWidth: '90%',
                     }}
                 >
                     {statusMessage}
                 </p>
             )}
 
-
-            <p style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>Once your message is created share the associated image with others for them to unlock your message!</p>
-
+            <p
+                style={{
+                    marginTop: '3rem',
+                    fontSize: '1.5rem',
+                    color: '#2563eb',
+                    textAlign: 'center',
+                    maxWidth: '90%',
+                }}
+            >
+                Once your message is created, share the associated image with others for them to unlock your message!
+            </p>
         </main>
     );
 }
