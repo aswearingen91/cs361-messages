@@ -40,7 +40,7 @@ export async function POST(req: Request) {
                     uuid: fileUUID,
                     s3_path: s3Url,
                     sha256sum,
-                    message, // ✅ now required and included
+                    message, // now required and included
                 },
             });
         });

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export async function POST(req: Request) {
     try {
-        const { sha256sum } = await req.json(); // ✅ use req.json(), not formData()
+        const { sha256sum } = await req.json(); //  use req.json(), not formData()
 
         if (!sha256sum) {
             return NextResponse.json(

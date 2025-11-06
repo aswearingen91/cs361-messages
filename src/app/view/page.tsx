@@ -46,8 +46,8 @@ export default function ViewPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'flex-start', // 👈 match Home layout
-                paddingTop: '4rem', // 👈 same top spacing as Home
+                justifyContent: 'flex-start',
+                paddingTop: '4rem',
                 paddingBottom: '2rem',
                 backgroundColor: '#f9fafb',
                 fontFamily: 'sans-serif',

@@ -106,7 +106,7 @@ export default function UploadListPage() {
         <main
             className="min-h-screen bg-gray-50 flex flex-col items-center justify-start"
             style={{
-                paddingTop: '4rem', // 👈 matches Home & View page spacing
+                paddingTop: '4rem',
                 paddingBottom: '2rem',
                 paddingLeft: '2rem',
                 paddingRight: '2rem',

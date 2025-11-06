@@ -116,7 +116,7 @@ img {
     cursor: pointer;
     transition: background-color 0.2s ease;
     width: 100%;
-    margin-top: auto; /* 👈 ensures it sticks to bottom */
+    margin-top: auto;
 }
 
 .delete:hover {
