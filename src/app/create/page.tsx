@@ -63,6 +63,9 @@ export default function CreatePage() {
             <h1 style={{ marginTop: '0.5rem', fontSize: '2.25rem', color: '#374151' }}>
                 Create a Secret Message
             </h1>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
+                TO CREATE A SECRET MESSAGE FOLLOW THE STEPS BELOW
+            </p>
 
             <h2 style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>
                 1) Type your message:

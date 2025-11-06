@@ -62,7 +62,7 @@ export default function UploadListPage() {
             </button>
           </span>
                 ),
-                { duration: 5000 }
+                { duration: 15000 }
             );
         } catch (err) {
             console.error(err);
@@ -118,7 +118,7 @@ export default function UploadListPage() {
                 Current Existing Messages
             </h1>
             <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
-                TO DELETE AN ITEM CLICK ITS ASSOCIATED DELETE BUTTON AND FOLLOW THE PROMPTS.
+                TO DELETE AN ITEM CLICK ITS ASSOCIATED DELETE BUTTON AND FOLLOW THE PROMPTS
             </p>
 
 

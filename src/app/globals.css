@@ -60,6 +60,7 @@ img {
     justify-items: center;
 }
 
+/* === CARD === */
 .card {
     background-color: #fff;
     border-radius: 1rem;
@@ -70,6 +71,13 @@ img {
     max-width: 320px;
     text-align: center;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    /* 👇 Make button stay at bottom */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* keeps spacing balanced */
+    height: 100%; /* equal height cards */
+    min-height: 380px; /* consistent minimum size */
 }
 
 .card:hover {
@@ -77,19 +85,27 @@ img {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
+.card img {
+    height: 200px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+/* === TEXT === */
 .message {
     font-size: 1.1rem;
     font-weight: 500;
     color: #333;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
 }
 
 .timestamp {
     font-size: 0.85rem;
     color: #777;
-    margin-bottom: 0.75rem;
+    margin: 0.5rem 0 1rem 0;
 }
 
+/* === DELETE BUTTON === */
 .delete {
     background-color: #ef4444;
     color: white;
@@ -100,6 +116,7 @@ img {
     cursor: pointer;
     transition: background-color 0.2s ease;
     width: 100%;
+    margin-top: auto; /* 👈 ensures it sticks to bottom */
 }
 
 .delete:hover {
