@@ -1,9 +1,15 @@
 'use client'; // 👈 Required for using browser APIs and event handlers
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+
 
 export default function Home() {
-
+    //const { data: session } = useSession()
     const router = useRouter()
+    const handleLogout = async () => {
+        await fetch("/logout", { method: "POST" });
+        router.push("/login");
+    };
 
     const goToCreate = () => {
         router.push('/create')

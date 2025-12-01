@@ -1,16 +1,17 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [statusMessage, setStatusMessage] = useState('');
     const [loading, setLoading] = useState(false);
-    const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL;
+    const router = useRouter();
 
     const handleLogin = async () => {
-        if (!email.trim() || !password.trim()) {
+        if (!username.trim() || !password.trim()) {
             setStatusMessage('❌ Please enter both username and password.');
             return;
         }
@@ -18,24 +19,22 @@ export default function LoginPage() {
         setLoading(true);
         setStatusMessage('');
 
-
         try {
-            const res = await fetch(AUTH_URL!, {
+            const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ username, password }),
             });
 
             if (!res.ok) {
-                const text = await res.text();
-                console.error('Login failed response:', text);
-                throw new Error('Login failed');
+                const data = await res.json();
+                throw new Error(data.error || 'Login failed');
             }
 
             setStatusMessage('✅ Login successful! Redirecting...');
 
-            // you can redirect here if needed:
-            // router.push('/dashboard');
+            await sleep(1000);
+            router.push('/');
 
         } catch (err) {
             console.error(err);
@@ -66,14 +65,14 @@ export default function LoginPage() {
                 Enter your credentials to continue
             </p>
 
-            {/* username */}
+            {/* Username */}
             <h2 style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#374151' }}>
                 Username:
             </h2>
             <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
                 style={{
                     marginTop: '0.75rem',
@@ -138,4 +137,8 @@ export default function LoginPage() {
             )}
         </main>
     );
+}
+
+function sleep(ms: number) {
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
