@@ -1,4 +1,6 @@
-async function encode(file, message) {
+// src/lib/steg.ts
+
+export async function encode(file: File, message: string) {
     const form = new FormData();
     form.append("image", file);
     form.append("message", message);
@@ -12,7 +14,7 @@ async function encode(file, message) {
     return blob; // PNG with embedded message
 }
 
-async function decode(file) {
+export async function decode(file: File) {
     const form = new FormData();
     form.append("image", file);
 

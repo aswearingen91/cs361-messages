@@ -2,15 +2,17 @@
 
 import { useState } from 'react';
 import FileUploader from '../components/FileUploader';
+import * as steg from '@/lib/steg';
 
 export default function CreatePage() {
     const [userMessage, setUserMessage] = useState('');
     const [statusMessage, setStatusMessage] = useState('');
     const [uploading, setUploading] = useState(false);
     const [file, setFile] = useState<File | null>(null);
-
-    // 🧩 Used to reset FileUploader by changing its key
     const [uploaderKey, setUploaderKey] = useState(0);
+
+    // NEW: Upload mode
+    const [mode, setMode] = useState<'regular' | 'steg'>('regular');
 
     const handleUpload = async () => {
         if (!file) {
@@ -18,43 +20,63 @@ export default function CreatePage() {
             return;
         }
 
-        if (!userMessage.trim()) {
-            setStatusMessage('❌ Please enter a message.');
+        if (mode === 'steg' && !userMessage.trim()) {
+            setStatusMessage('❌ Please enter a secret message.');
             return;
         }
-
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('message', userMessage);
 
         setUploading(true);
         setStatusMessage('');
 
         try {
-            const res = await fetch('/api/upload', {
-                method: 'POST',
-                body: formData,
-            });
+            if (mode === 'regular') {
+                //
+                // === REGULAR UPLOAD (YOUR ORIGINAL API) ===
+                //
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('message', userMessage);
 
-            if (res.status === 409) {
-                setStatusMessage('⚠️ This image has already been used. Please select a new one.');
-                return;
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (res.status === 409) {
+                    setStatusMessage('⚠️ This image has already been used. Please select a new one.');
+                    return;
+                }
+
+                if (!res.ok) {
+                    const text = await res.text();
+                    console.error('Upload failed response:', text);
+                    throw new Error('Upload failed');
+                }
+
+                const data = await res.json();
+                setStatusMessage(`✅ Message created successfully for image: ${data.filename ?? 'your file'}`);
             }
 
-            if (!res.ok) {
-                const text = await res.text();
-                console.error('Upload failed response:', text);
-                throw new Error('Upload failed');
+            if (mode === 'steg') {
+                //
+                // === STEGANOGRAPHY UPLOAD ===
+                //
+                const encodedBlob = await steg.encode(file, userMessage);
+
+                // Trigger browser download so user receives the encoded PNG
+                const url = URL.createObjectURL(encodedBlob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "encoded.png";
+                a.click();
+
+                setStatusMessage('✅ Your message was hidden inside the image successfully!');
             }
 
-            const data = await res.json();
-
-            setStatusMessage(`✅ Message created successfully for image: ${data.filename ?? 'your file'}`);
-
-            // 🧹 Reset input + file + uploader UI
+            // Reset UI
             setUserMessage('');
             setFile(null);
-            setUploaderKey(prev => prev + 1); // re-renders FileUploader to clear selection
+            setUploaderKey(prev => prev + 1);
         } catch (err) {
             console.error(err);
             setStatusMessage('❌ Upload failed. Please try again.');
@@ -84,6 +106,39 @@ export default function CreatePage() {
                 TO CREATE A SECRET MESSAGE FOLLOW THE STEPS BELOW
             </p>
 
+            {/* === NEW: Mode Selector (matching your style) === */}
+            <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
+                <button
+                    onClick={() => setMode('regular')}
+                    style={{
+                        padding: '0.5rem 1rem',
+                        borderRadius: '0.5rem',
+                        border: '1px solid #d1d5db',
+                        backgroundColor: mode === 'regular' ? '#10b981' : 'white',
+                        color: mode === 'regular' ? 'white' : '#374151',
+                        cursor: 'pointer',
+                        fontSize: '1rem',
+                    }}
+                >
+                    Regular Upload
+                </button>
+
+                <button
+                    onClick={() => setMode('steg')}
+                    style={{
+                        padding: '0.5rem 1rem',
+                        borderRadius: '0.5rem',
+                        border: '1px solid #d1d5db',
+                        backgroundColor: mode === 'steg' ? '#10b981' : 'white',
+                        color: mode === 'steg' ? 'white' : '#374151',
+                        cursor: 'pointer',
+                        fontSize: '1rem',
+                    }}
+                >
+                    Encode Message (Steganography)
+                </button>
+            </div>
+
             <h2 style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>
                 1) Type your message:
             </h2>
@@ -92,7 +147,8 @@ export default function CreatePage() {
                 type="text"
                 value={userMessage}
                 onChange={(e) => setUserMessage(e.target.value)}
-                placeholder="Enter your secret message"
+                placeholder={mode === 'steg' ? "Enter your secret message" : "Enter your message"}
+                disabled={mode === 'regular'} // Regular upload does NOT use this field
                 style={{
                     marginTop: '0.75rem',
                     padding: '0.5rem 1rem',
@@ -101,6 +157,7 @@ export default function CreatePage() {
                     borderRadius: '0.5rem',
                     border: '1px solid #d1d5db',
                     width: '300px',
+                    opacity: mode === 'regular' ? 0.5 : 1,
                 }}
             />
 
@@ -109,7 +166,6 @@ export default function CreatePage() {
                     2) Select an image:
                 </h2>
 
-                {/* 🪄 Key ensures the uploader resets */}
                 <FileUploader key={uploaderKey} onFileSelect={(f: File) => setFile(f)} />
 
                 <button
@@ -127,7 +183,7 @@ export default function CreatePage() {
                         opacity: uploading ? 0.7 : 1,
                     }}
                 >
-                    {uploading ? 'Uploading...' : 'Upload'}
+                    {uploading ? 'Uploading...' : (mode === 'steg' ? 'Encode & Download' : 'Upload')}
                 </button>
             </div>
 
