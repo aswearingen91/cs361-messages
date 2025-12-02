@@ -65,7 +65,7 @@ export default function ViewPage() {
 
         } catch (err) {
             console.error(err);
-            setStatusMessage('❌ Failed to retrieve message.');
+            setStatusMessage('❌ Failed to retrieve message. This image may not have an associated message. Please select another decoding method and try again.');
             setDecodedMessage('');
         } finally {
             setUploading(false);
@@ -78,6 +78,7 @@ export default function ViewPage() {
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
+                alignItems: 'center',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
                 paddingTop: '4rem',
@@ -175,10 +176,17 @@ export default function ViewPage() {
                         borderRadius: '0.5rem',
                         border: '1px solid #d1d5db',
                         maxWidth: '600px',
-                        textAlign: 'center',
+                        width: '100%',
                         fontSize: '1.1rem',
                         color: '#111827',
-                        whiteSpace: 'pre-wrap',
+
+                        // ★ Key fixes:
+                        whiteSpace: 'pre-wrap',      // preserve newlines
+                        overflowWrap: 'anywhere',    // break long strings anywhere
+                        wordBreak: 'break-word',     // force wrap very long words
+                        textAlign: 'left',           // makes long messages readable
+                        maxHeight: '300px',          // prevent huge overflow
+                        overflowY: 'auto',           // scroll if too tall
                     }}
                 >
                     {decodedMessage}
