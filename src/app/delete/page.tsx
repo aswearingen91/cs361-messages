@@ -117,7 +117,10 @@ export default function UploadListPage() {
             <h1 style={{ fontSize: '2rem', color: '#374151', textAlign: 'center' }}>
                 Current Existing Messages
             </h1>
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
+            <h4 style={{ color: '#2563eb' }}>
+                (Viewing Normal Method Messages Only)
+            </h4>
+            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151', textAlign: 'center'}}>
                 TO DELETE AN ITEM CLICK ITS ASSOCIATED DELETE BUTTON AND FOLLOW THE PROMPTS
             </p>
 

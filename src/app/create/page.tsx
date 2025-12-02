@@ -1,18 +1,15 @@
 'use client';
-
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import FileUploader from '../components/FileUploader';
-import * as steg from '@/lib/steg';
+import FileUploader from '@/app/components/FileUploader';
 
 export default function CreatePage() {
-    const [userMessage, setUserMessage] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [uploading, setUploading] = useState(false);
+    const router = useRouter();
     const [file, setFile] = useState<File | null>(null);
-    const [uploaderKey, setUploaderKey] = useState(0);
-
-    // NEW: Upload mode
-    const [mode, setMode] = useState<'regular' | 'steg'>('regular');
+    const [uploading, setUploading] = useState(false);
+    const [statusMessage, setStatusMessage] = useState('');
+    const [message, setMessage] = useState(''); // For normal upload
+    const [encodeMethod, setEncodeMethod] = useState<'normal' | 'stego'>('normal');
 
     const handleUpload = async () => {
         if (!file) {
@@ -20,66 +17,49 @@ export default function CreatePage() {
             return;
         }
 
-        if (mode === 'steg' && !userMessage.trim()) {
-            setStatusMessage('❌ Please enter a secret message.');
-            return;
-        }
-
         setUploading(true);
         setStatusMessage('');
 
         try {
-            if (mode === 'regular') {
-                //
-                // === REGULAR UPLOAD (YOUR ORIGINAL API) ===
-                //
+            if (encodeMethod === 'normal') {
                 const formData = new FormData();
                 formData.append('file', file);
-                formData.append('message', userMessage);
+                formData.append('message', message);
 
                 const res = await fetch('/api/upload', {
                     method: 'POST',
                     body: formData,
                 });
 
-                if (res.status === 409) {
-                    setStatusMessage('⚠️ This image has already been used. Please select a new one.');
-                    return;
+                if (!res.ok) throw new Error('Upload failed');
+                setStatusMessage('✅ File uploaded successfully!');
+            } else if (encodeMethod === 'stego') {
+                const STEG_URL = process.env.NEXT_PUBLIC_STEG_SERVICE_URL;
+                if (!STEG_URL) throw new Error("Steg service URL missing");
+
+                const form = new FormData();
+                form.append('image', file);
+                form.append('message', message);
+
+                const resp = await fetch(`${STEG_URL}/encode`, {
+                    method: 'POST',
+                    body: form,
+                });
+
+                if (!resp.ok) {
+                    const text = await resp.text();
+                    throw new Error(`Stego encode failed: ${resp.status} ${text}`);
                 }
 
-                if (!res.ok) {
-                    const text = await res.text();
-                    console.error('Upload failed response:', text);
-                    throw new Error('Upload failed');
-                }
-
-                const data = await res.json();
-                setStatusMessage(`✅ Message created successfully for image: ${data.filename ?? 'your file'}`);
+                setStatusMessage('✅ Steganography upload successful!');
             }
 
-            if (mode === 'steg') {
-                //
-                // === STEGANOGRAPHY UPLOAD ===
-                //
-                const encodedBlob = await steg.encode(file, userMessage);
-
-                // Trigger browser download so user receives the encoded PNG
-                const url = URL.createObjectURL(encodedBlob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "encoded.png";
-                a.click();
-
-                setStatusMessage('✅ Your message was hidden inside the image successfully!');
-            }
-
-            // Reset UI
-            setUserMessage('');
+            // Reset after successful upload
             setFile(null);
-            setUploaderKey(prev => prev + 1);
+            setMessage('');
         } catch (err) {
             console.error(err);
-            setStatusMessage('❌ Upload failed. Please try again.');
+            setStatusMessage('❌ Upload failed. See console for details.');
         } finally {
             setUploading(false);
         }
@@ -93,125 +73,90 @@ export default function CreatePage() {
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                padding: '4rem 1.5rem 2rem',
+                paddingTop: '4rem',
+                paddingBottom: '2rem',
                 backgroundColor: '#f9fafb',
                 fontFamily: 'sans-serif',
             }}
         >
-            <h1 style={{ marginTop: '0.5rem', fontSize: '2.25rem', color: '#374151' }}>
-                Create a Secret Message
-            </h1>
+            <h1 style={{ fontSize: '2rem', color: '#374151' }}>Create a New Message</h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center' }}>
-                TO CREATE A SECRET MESSAGE FOLLOW THE STEPS BELOW
-            </p>
-
-            {/* === NEW: Mode Selector (matching your style) === */}
-            <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
-                <button
-                    onClick={() => setMode('regular')}
-                    style={{
-                        padding: '0.5rem 1rem',
-                        borderRadius: '0.5rem',
-                        border: '1px solid #d1d5db',
-                        backgroundColor: mode === 'regular' ? '#10b981' : 'white',
-                        color: mode === 'regular' ? 'white' : '#374151',
-                        cursor: 'pointer',
-                        fontSize: '1rem',
-                    }}
-                >
-                    Regular Upload
-                </button>
-
-                <button
-                    onClick={() => setMode('steg')}
-                    style={{
-                        padding: '0.5rem 1rem',
-                        borderRadius: '0.5rem',
-                        border: '1px solid #d1d5db',
-                        backgroundColor: mode === 'steg' ? '#10b981' : 'white',
-                        color: mode === 'steg' ? 'white' : '#374151',
-                        cursor: 'pointer',
-                        fontSize: '1rem',
-                    }}
-                >
-                    Encode Message (Steganography)
-                </button>
+            {/* File uploader */}
+            <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                <h2>Select an image:</h2>
+                <FileUploader onFileSelect={setFile} />
             </div>
 
-            <h2 style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#374151' }}>
-                1) Type your message:
-            </h2>
+            {/* Encode method selector */}
+            <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+                <h2>Choose upload method:</h2>
+                <h4 style={{ color: '#2563eb' }}>
+                    Steganography encoded messages can NOT be managed after creation since the message is encoded directly into the image.
+                </h4>
+                <h3 style={{ color: '#374151' }}>
+                    If you want to later manage/delete your message please select "Normal Upload".
+                </h3>
 
-            <input
-                type="text"
-                value={userMessage}
-                onChange={(e) => setUserMessage(e.target.value)}
-                placeholder={mode === 'steg' ? "Enter your secret message" : "Enter your message"}
-                disabled={mode === 'regular'} // Regular upload does NOT use this field
+                <select
+                    value={encodeMethod}
+                    onChange={(e) => setEncodeMethod(e.target.value as any)}
+                    style={{
+                        marginTop: '0.5rem',
+                        padding: '0.5rem',
+                        fontSize: '1rem',
+                        borderRadius: '0.25rem',
+                        border: '1px solid #d1d5db',
+                        background: 'white',
+                    }}
+                >
+                    <option value="normal">Normal Upload (Metadata / Database)</option>
+                    <option value="stego">Steganography (Hidden in Image)</option>
+                </select>
+            </div>
+
+            {/* Message input for both normal and stego */}
+            <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                <h2>Enter your message:</h2>
+                <textarea
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    style={{ width: '400px', height: '100px', padding: '0.5rem', fontSize: '1rem' }}
+                />
+            </div>
+
+            {/* Upload button */}
+            <button
+                onClick={handleUpload}
+                disabled={uploading}
                 style={{
-                    marginTop: '0.75rem',
-                    padding: '0.5rem 1rem',
-                    fontSize: '1rem',
-                    color: '#374151',
+                    marginTop: '1rem',
+                    backgroundColor: uploading ? '#9ca3af' : '#3b82f6',
+                    color: 'white',
+                    border: 'none',
                     borderRadius: '0.5rem',
-                    border: '1px solid #d1d5db',
-                    width: '300px',
-                    opacity: mode === 'regular' ? 0.5 : 1,
+                    padding: '0.6rem 1.25rem',
+                    cursor: uploading ? 'not-allowed' : 'pointer',
+                    fontSize: '1rem',
+                    transition: 'background-color 0.2s',
                 }}
-            />
+            >
+                {uploading ? 'Uploading...' : 'Upload'}
+            </button>
 
-            <div>
-                <h2 style={{ marginTop: '2rem', fontSize: '1.5rem', color: '#374151' }}>
-                    2) Select an image:
-                </h2>
-
-                <FileUploader key={uploaderKey} onFileSelect={(f: File) => setFile(f)} />
-
-                <button
-                    onClick={handleUpload}
-                    disabled={uploading || !file}
-                    style={{
-                        marginTop: '1rem',
-                        backgroundColor: '#10b981',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '0.5rem',
-                        padding: '0.75rem 1.5rem',
-                        cursor: uploading ? 'not-allowed' : 'pointer',
-                        fontSize: '1rem',
-                        opacity: uploading ? 0.7 : 1,
-                    }}
-                >
-                    {uploading ? 'Uploading...' : (mode === 'steg' ? 'Encode & Download' : 'Upload')}
-                </button>
-            </div>
-
+            {/* Status message */}
             {statusMessage && (
                 <p
                     style={{
-                        marginTop: '0.75rem',
+                        marginTop: '1rem',
                         fontSize: '1rem',
-                        textAlign: 'center',
                         color: statusMessage.startsWith('✅') ? '#16a34a' : '#dc2626',
-                        maxWidth: '90%',
+                        maxWidth: '600px',
+                        textAlign: 'center',
                     }}
                 >
                     {statusMessage}
                 </p>
             )}
-
-            <p
-                style={{
-                    marginTop: '3rem',
-                    fontSize: '1.5rem',
-                    color: '#2563eb',
-                    textAlign: 'center',
-                    maxWidth: '90%',
-                }}
-            >
-                Once your message is created, share the associated image with others for them to unlock your message!
-            </p>
         </main>
     );
 }
