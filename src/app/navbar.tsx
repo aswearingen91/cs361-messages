@@ -47,7 +47,7 @@ export default function Navbar() {
                 ) : (
                     <>
                         <Link href="/login">Login</Link>
-                        <Link href="/create-account" style={{ marginLeft: '1rem' }}>
+                        <Link href="/account" style={{ marginLeft: '1rem' }}>
                             Create Account
                         </Link>
                     </>
