@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from '@/hooks/useSession';
-import { logout } from '@/lib/logout';
 
 export default function Navbar() {
     const pathname = usePathname();
-    const { authenticated, username, loading } = useSession();
+    const router = useRouter();
+    const { authenticated, username, loading, refresh } = useSession();
 
     const navItems = [
         { href: '/', label: 'Home' },
@@ -15,6 +15,12 @@ export default function Navbar() {
         { href: '/view', label: 'View' },
         { href: '/delete', label: 'Delete' },
     ];
+
+    const handleLogout = async () => {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        await refresh();  // reload session immediately
+        router.push('/');
+    };
 
     return (
         <nav className="navbar">
@@ -28,14 +34,13 @@ export default function Navbar() {
                 </Link>
             ))}
 
-            {/* Right side of nav */}
             <div style={{ marginLeft: 'auto' }}>
                 {loading ? (
                     <span>Loading...</span>
                 ) : authenticated ? (
                     <>
                         <span>Hello {username}</span>
-                        <button onClick={logout} style={{ marginLeft: '1rem' }}>
+                        <button onClick={handleLogout} style={{ marginLeft: '1rem' }}>
                             Logout
                         </button>
                     </>

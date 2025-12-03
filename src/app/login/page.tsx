@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from "next/navigation";
+import { useSession } from '@/hooks/useSession';
+
 
 export default function LoginPage() {
     const [username, setUsername] = useState('');
@@ -9,6 +11,9 @@ export default function LoginPage() {
     const [statusMessage, setStatusMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+    const { refresh } = useSession();
+
+
 
     const handleLogin = async () => {
         if (!username.trim() || !password.trim()) {
@@ -33,10 +38,10 @@ export default function LoginPage() {
             }
 
             setStatusMessage('✅ Login successful! Redirecting...');
-
+            await refresh();
             await sleep(1000);
             router.push('/');
-
+            window.location.reload();
         } catch (err) {
             console.error(err);
             setStatusMessage('❌ Login failed. Check your credentials.');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 export function useSession() {
     const [session, setSession] = useState({
@@ -9,20 +9,20 @@ export function useSession() {
         loading: true,
     });
 
-    useEffect(() => {
-        async function load() {
-            try {
-                const res = await fetch('/api/auth/session', { cache: 'no-store' });
-                const data = await res.json();
-                setSession({ ...data, loading: false });
-            } catch {
-                setSession({ authenticated: false, username: null, loading: false });
-            }
+    const loadSession = useCallback(async () => {
+        setSession(prev => ({ ...prev, loading: true }));
+        try {
+            const res = await fetch('/api/auth/session', { cache: 'no-store' });
+            const data = await res.json();
+            setSession({ ...data, loading: false });
+        } catch {
+            setSession({ authenticated: false, username: null, loading: false });
         }
-        //setSession({ authenticated: true, username: null, loading: false });
-
-        load();
     }, []);
 
-    return session;
+    useEffect(() => {
+        loadSession();
+    }, [loadSession]);
+
+    return { ...session, refresh: loadSession };
 }
