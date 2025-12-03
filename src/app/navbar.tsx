@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSession } from '@/hooks/useSession';
+import { logout } from '@/lib/logout';
 
 export default function Navbar() {
     const pathname = usePathname();
+    const { authenticated, username, loading } = useSession();
 
     const navItems = [
         { href: '/', label: 'Home' },
@@ -24,6 +27,27 @@ export default function Navbar() {
                     {label}
                 </Link>
             ))}
+
+            {/* Right side of nav */}
+            <div style={{ marginLeft: 'auto' }}>
+                {loading ? (
+                    <span>Loading...</span>
+                ) : authenticated ? (
+                    <>
+                        <span>Hello {username}</span>
+                        <button onClick={logout} style={{ marginLeft: '1rem' }}>
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <Link href="/login">Login</Link>
+                        <Link href="/create-account" style={{ marginLeft: '1rem' }}>
+                            Create Account
+                        </Link>
+                    </>
+                )}
+            </div>
         </nav>
     );
 }

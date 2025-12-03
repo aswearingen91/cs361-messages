@@ -5,6 +5,8 @@ export async function POST() {
 
     res.cookies.set("token", "", {
         httpOnly: true,
+        secure: true,      // MUST match login
+        sameSite: "strict", // MUST match login
         expires: new Date(0),
         path: "/",
     });
