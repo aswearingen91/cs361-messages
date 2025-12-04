@@ -214,7 +214,16 @@ export default function CreatePage() {
                     maxWidth: '90%',
                 }}
             >
-                <strong>After creating your message, share the associated image with others so they can unlock it using our service!</strong>
+            </p>
+            <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '1rem' }}>
+                <strong> What to do after you've created a message? </strong>
+            </p>
+
+            <p style={{ marginTop: '0rem', fontSize: '1rem', color: '#374151', textAlign: 'center', marginBottom: '0rem' }}>
+            <strong>Regular:</strong> Share the original photo used for others to unlock the message saved to our database.
+                <br/>
+                <br/>
+                <strong> Steganography: </strong> Share the auto-downloaded embedded image for others to extract your message.
             </p>
         </main>
     );
