@@ -107,28 +107,32 @@ export default function ViewPage() {
                 fontFamily: 'sans-serif',
             }}
         >
-            <h1 style={{ fontSize: '2rem', color: '#374151' }}>
+            <h1 style={{ marginTop: '0rem', fontSize: '2.25rem', color: '#374151' }}>
                 View an Existing Message
             </h1>
-
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center' }}>
-                TO UNLOCK A SECRET MESSAGE FOLLOW THE STEPS BELOW
+            <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#374151', textAlign: 'center' }}>
+               To unlock a secret message follow the steps bellow.
             </p>
-            <h2 style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#374151', textAlign: 'center' }}>
+            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '0rem' }}>
+                <strong>Step 1:</strong> Select an image:            </p>
+            <p style={{ marginTop: '.4rem', fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginBottom: '0rem'}}>
                 The image you use must already have an existing message associated with it.
-            </h2>
+            </p>
 
-            <div style={{ textAlign: 'center', marginTop: '1rem' }}>
-                <h2 style={{ fontSize: '1.5rem', color: '#374151', marginBottom: '0.25rem' }}>
-                    1) Select an image:
-                </h2>
+            <div style={{ marginTop: '0rem', textAlign: 'center', marginBottom: '0rem' }}>
                 <FileUploader onFileSelect={setFile} />
             </div>
 
-            {/* Decode Selector */}
-            <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-                <h2 style={{ fontSize: '1.25rem', color: '#374151' }}>2) Choose decoding method:</h2>
+            <p style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '.5rem' }}>
+                <strong>Step 2:</strong> Choose decoding method: </p>
 
+            <p style={{ marginTop: '0rem', fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginBottom: 0}}>
+                <strong> Regular:</strong> Standard storage in users account, can be managed/deleted. <br/>
+                <strong>Steganography:</strong> Hidden in the pixels of the image, not stored in users account.
+            </p>
+
+            {/* Decode Selector */}
+            <div style={{ marginTop: '0rem', textAlign: 'center' }}>
                 <select
                     value={decodeMethod}
                     onChange={(e) => setDecodeMethod(e.target.value as any)}
@@ -141,16 +145,18 @@ export default function ViewPage() {
                         background: 'white',
                     }}
                 >
-                    <option value="normal">Normal (Database / Metadata)</option>
-                    <option value="stego">Steganography (Hidden in Image)</option>
+                    <option value="normal">Regular</option>
+                    <option value="stego">Steganography</option>
                 </select>
             </div>
-            {/* Filter Toggle */}
-            <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-                <h2 style={{ fontSize: '1.25rem', color: '#374151' }}>
-                    Optional: Filter banned words?
-                </h2>
 
+            <p style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '0rem' }}>
+                <strong>Optional:</strong> Filter offensive words:            </p>
+            <p style={{ marginTop: '.4rem', fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginBottom: '0rem'}}>
+                Censor common words that may be considered offensive or triggering.
+            </p>
+            {/* Filter Toggle */}
+            <div style={{ marginTop: '0rem', marginBottom: '2rem', textAlign: 'center' }}>
                 <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '0.5rem' }}>
                     <input
                         type="checkbox"
@@ -158,20 +164,16 @@ export default function ViewPage() {
                         onChange={(e) => setApplyFilter(e.target.checked)}
                         style={{ marginRight: '0.5rem' }}
                     />
-                    Censor inappropriate words
+                    Censor
                 </label>
             </div>
-
-            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
-                3) Click view:
-            </h2>
 
             <button
                 onClick={handleView}
                 disabled={uploading}
                 style={{
                     marginTop: '0.75rem',
-                    backgroundColor: uploading ? '#9ca3af' : '#3b82f6',
+                    backgroundColor: uploading ? '#9ca3af' : '#10b981',
                     color: 'white',
                     border: 'none',
                     borderRadius: '0.5rem',
@@ -179,14 +181,12 @@ export default function ViewPage() {
                     cursor: uploading ? 'not-allowed' : 'pointer',
                     fontSize: '1rem',
                     transition: 'background-color 0.2s',
+
+
                 }}
             >
                 {uploading ? 'Processing...' : 'View Message'}
             </button>
-
-            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
-                4) View secret message output:
-            </h2>
 
             {statusMessage && (
                 <p
