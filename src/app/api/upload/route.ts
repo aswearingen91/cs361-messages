@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import crypto from "crypto";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "@/lib/db"; // Prisma client
 import { s3PutObject, getS3Url } from "@/lib/s3";
+import { computeHash } from "@/lib/hashClient";
 
 export async function POST(req: Request) {
     try {
@@ -23,24 +23,32 @@ export async function POST(req: Request) {
         const extension = file.name.split(".").pop();
         const s3Key = `${fileUUID}.${extension}`;
 
-        // Convert to Buffer and hash it
+        // Convert to Buffer
         const fileBuffer = Buffer.from(await file.arrayBuffer());
-        const sha256sum = crypto.createHash("sha256").update(fileBuffer).digest("hex");
 
-        // Upload to S3 (immutably)
+        // Convert buffer → hex so Go service can hash it as a string
+        const fileHex = fileBuffer.toString("hex");
+
+        // --- 🔐 HASH USING GO SERVICE ---
+        const { hash: sha256sum } = await computeHash({
+            input: fileHex,
+            hash: "sha256",
+        });
+
+        // Upload to S3
         await s3PutObject(s3Key, fileBuffer, file.type);
 
         // Get S3 URL
         const s3Url = await getS3Url(s3Key);
 
-        // Insert record into Postgres using Prisma
+        // Insert record into Postgres
         const uploadRecord = await db.$transaction(async (tx) => {
             return tx.upload.create({
                 data: {
                     uuid: fileUUID,
                     s3_path: s3Url,
                     sha256sum,
-                    message, // now required and included
+                    message,
                 },
             });
         });
