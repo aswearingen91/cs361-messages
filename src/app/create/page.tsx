@@ -96,7 +96,7 @@ export default function CreatePage() {
             </h1>
 
             <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center' }}>
-                <strong>Step 1:</strong> Choose a method below to embed your message.
+                <strong>Step 1:</strong> Choose a method below to create your message.
             </p>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginTop: 0}}>
             <strong> Regular:</strong> Standard storage in users account, can be managed/deleted. <br/>
@@ -117,7 +117,7 @@ export default function CreatePage() {
                         fontSize: '1rem',
                     }}
                 >
-                    Regular Upload
+                    Regular
                 </button>
 
                 <button
@@ -132,7 +132,7 @@ export default function CreatePage() {
                         fontSize: '1rem',
                     }}
                 >
-                    Encode Message (Steganography)
+                    Steganography
                 </button>
             </div>
 

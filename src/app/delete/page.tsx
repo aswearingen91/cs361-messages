@@ -114,13 +114,16 @@ export default function UploadListPage() {
         >
             <Toaster position="top-right" />
 
-            <h1 style={{ fontSize: '2rem', color: '#374151', textAlign: 'center' }}>
-                Current Existing Messages
+            <h1 style={{ marginTop: '0rem', marginBottom: '0.2rem', fontSize: '2.25rem', color: '#374151', textAlign: 'center' }}>
+                Saved Messages
             </h1>
-
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>
-                TO DELETE AN ITEM CLICK ITS ASSOCIATED DELETE BUTTON AND FOLLOW THE PROMPTS
+            <p style={{ marginTop: '0rem', marginBottom: '1.5rem', fontSize: '1rem', color: '#2563eb', textAlign: 'center' }}>
+                <strong> (Does not include messages created using steganography.) </strong>
             </p>
+            <p style={{ marginTop: '0rem', marginBottom: '1.5rem', fontSize: '1.25rem', color: '#374151', textAlign: 'center' }}>
+                To delete an item click its associated delete button and follow the prompts.
+            </p>
+
 
 
             {uploads.length === 0 ? (
