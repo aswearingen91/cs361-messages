@@ -91,16 +91,20 @@ export default function CreatePage() {
                 fontFamily: 'sans-serif',
             }}
         >
-            <h1 style={{ fontSize: '2.25rem', color: '#374151' }}>
+            <h1 style={{ marginTop: '0rem', fontSize: '2.25rem', color: '#374151' }}>
                 Create a Secret Message
             </h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center' }}>
-                TO CREATE A SECRET MESSAGE FOLLOW THE STEPS BELOW
+            <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center' }}>
+                <strong>Step 1:</strong> Choose a method below to embed your message.
+            </p>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginTop: 0}}>
+            <strong> Regular:</strong> Standard storage in users account, can be managed/deleted. <br/>
+                <strong>Steganography:</strong> Hidden in the pixels of the image, not stored in users account.
             </p>
 
             {/* Mode selector */}
-            <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
+            <div style={{ marginTop: '.1rem', display: 'flex', gap: '1rem' }}>
                 <button
                     onClick={() => setMode('regular')}
                     style={{
@@ -133,9 +137,12 @@ export default function CreatePage() {
             </div>
 
             {/* Message input */}
-            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
-                1) Type your message:
-            </h2>
+            <p style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '0rem' }}>
+                <strong>Step 2:</strong> Type your message:
+            </p>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center', maxWidth: '400px' }}>
+                Enter the text you want to go with your image.<br />
+            </p>
             <input
                 type="text"
                 value={userMessage}
@@ -152,9 +159,17 @@ export default function CreatePage() {
                 }}
             />
 
+
+            <p style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '0rem' }}>
+                <strong>Step 3:</strong> Select an image:
+            </p>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center', maxWidth: '400px' }}>
+                Image must be a PNG or JPEG a file.<br />
+            </p>
+
             {/* File uploader */}
-            <div style={{ marginTop: '2rem' }}>
-                <h2 style={{ fontSize: '1.5rem', color: '#374151' }}>2) Select an image:</h2>
+            <div style={{ marginTop: '0rem' }}>
+
                 <FileUploader key={uploaderKey} onFileSelect={(f: File) => setFile(f)} />
 
                 <button
@@ -190,17 +205,16 @@ export default function CreatePage() {
                     {statusMessage}
                 </p>
             )}
-
             <p
                 style={{
-                    marginTop: '3rem',
-                    fontSize: '1.5rem',
+                    marginTop: '1.5rem',
+                    fontSize: '1.25rem',
                     color: '#2563eb',
                     textAlign: 'center',
                     maxWidth: '90%',
                 }}
             >
-                Once your message is created, share the associated image with others for them to unlock your message!
+                <strong>After creating your message, share the associated image with others so they can unlock it using our service!</strong>
             </p>
         </main>
     );

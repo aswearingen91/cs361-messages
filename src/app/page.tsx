@@ -34,7 +34,7 @@ export default function Home() {
             backgroundColor: '#f9fafb',
             fontFamily: 'sans-serif'
         }}>
-            <h1 style={{ fontSize: '2rem', color: '#374151'}}>
+            <h1 style={{ marginTop: '0rem', fontSize: '2rem', color: '#374151'}}>
                 Welcome to the Secret Message Service!
             </h1>
 
@@ -50,7 +50,7 @@ export default function Home() {
                 TO CREATE A SECRET MESSAGE:
             </h2>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
-                Choose an image from your device and enter the message you want to hide. <br />
+                Choose an image from your device and enter the message you want to hide. <br/>
                 Once embedded, the image can be shared with others, who can unlock the message using our service.
             </p>
 
@@ -74,7 +74,7 @@ export default function Home() {
                 TO UNLOCK A SECRET MESSAGE:
             </h2>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
-                Select an image that has an existing hidden message and choose the decoding method you want to use. <br />
+                Select an image that has an existing hidden message and choose the decoding method you want to use. <br/>
                 This allows you to reveal the hidden message securely and safely.
             </p>
 
@@ -98,7 +98,7 @@ export default function Home() {
                 TO MANAGE YOUR EXISTING MESSAGES:
             </h2>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
-                View a list of all the "Regular Method" images and messages you have uploaded. < br />
+                View a list of all the "Regular Method" images and messages you have uploaded. <br/>
                 Delete messages and images that are no longer needed.
             </p>
             <button
