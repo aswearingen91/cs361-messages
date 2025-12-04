@@ -34,10 +34,25 @@ export default function Home() {
             backgroundColor: '#f9fafb',
             fontFamily: 'sans-serif'
         }}>
-            <h1 style={{ fontSize: '2rem', color: '#374151'}}>Create, View or Delete Secret Messages!</h1>
+            <h1 style={{ fontSize: '2rem', color: '#374151'}}>
+                Welcome to the Secret Message Service!
+            </h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.5rem', color: '#2563eb' }}>SELECT AN AN OPTION BELOW</p>
-            <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>To embed a message into an image:</h2>
+            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: 'red', textAlign: 'center' }}>
+            <strong> Before You Start: </strong> Please Login.
+            </p>
+
+            <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center' }}>
+                <strong> Then:</strong> Select An Option Below.
+            </p>
+
+            <h2 style={{ marginTop: '2rem', marginBottom: '0rem', fontSize: '1.5rem', color: '#374151' }}>
+                TO CREATE A SECRET MESSAGE:
+            </h2>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
+                Choose an image from your device and enter the message you want to hide. <br />
+                Once embedded, the image can be shared with others, who can unlock the message using our service.
+            </p>
 
             <button
                 onClick={goToCreate}
@@ -55,8 +70,13 @@ export default function Home() {
                 CREATE
             </button>
 
-
-            <h2 style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#374151' }}>To unlock a message using an image:</h2>
+            <h2 style={{ marginTop: '3rem', marginBottom: '0rem', fontSize: '1.5rem', color: '#374151' }}>
+                TO UNLOCK A SECRET MESSAGE:
+            </h2>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
+                Select an image that has an existing hidden message and choose the decoding method you want to use. <br />
+                This allows you to reveal the hidden message securely and safely.
+            </p>
 
             <button
                 onClick={goToView}
@@ -74,8 +94,13 @@ export default function Home() {
                 VIEW
             </button>
 
-            <h2 style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#374151' }}>To manage your existing images/messages:</h2>
-
+            <h2 style={{ marginTop: '3rem', marginBottom: '0rem', fontSize: '1.5rem', color: '#374151' }}>
+                TO MANAGE YOUR EXISTING MESSAGES:
+            </h2>
+            <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
+                View a list of all the "Regular Method" images and messages you have uploaded. < br />
+                Delete messages and images that are no longer needed.
+            </p>
             <button
                 onClick={goToDelete}
                 style={{
@@ -91,9 +116,6 @@ export default function Home() {
             >
                 DELETE
             </button>
-
-
-            <p style={{ marginTop: '3rem', fontSize: '1.5rem', color: '#2563eb', textAlign: 'center'}}>After embedding your message, use a platform of your choice to share the associated image for others to unlock your message!</p>
 
         </main>
     );
