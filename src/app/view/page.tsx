@@ -9,6 +9,9 @@ export default function ViewPage() {
     const [uploading, setUploading] = useState(false);
     const [statusMessage, setStatusMessage] = useState('');
     const [decodedMessage, setDecodedMessage] = useState(''); // NEW
+    // NEW: Toggle to censor/filter banned words
+    const [applyFilter, setApplyFilter] = useState(false);
+
 
     const [decodeMethod, setDecodeMethod] = useState<'normal' | 'stego'>('normal');
 
@@ -61,6 +64,23 @@ export default function ViewPage() {
             }
 
             setStatusMessage('✅ Message retrieved successfully');
+            // Optional filtering
+            if (applyFilter && message) {
+                try {
+                    const filterRes = await fetch('/api/filter', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message }),
+                    });
+
+                    if (filterRes.ok) {
+                        const filtered = await filterRes.json();
+                        message = filtered.filtered;
+                    }
+                } catch {}
+            }
+
+
             setDecodedMessage(message || '');
 
         } catch (err) {
@@ -124,6 +144,22 @@ export default function ViewPage() {
                     <option value="normal">Normal (Database / Metadata)</option>
                     <option value="stego">Steganography (Hidden in Image)</option>
                 </select>
+            </div>
+            {/* Filter Toggle */}
+            <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+                <h2 style={{ fontSize: '1.25rem', color: '#374151' }}>
+                    Optional: Filter banned words?
+                </h2>
+
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '0.5rem' }}>
+                    <input
+                        type="checkbox"
+                        checked={applyFilter}
+                        onChange={(e) => setApplyFilter(e.target.checked)}
+                        style={{ marginRight: '0.5rem' }}
+                    />
+                    Censor inappropriate words
+                </label>
             </div>
 
             <h2 style={{ marginTop: '1.5rem', fontSize: '1.5rem', color: '#374151' }}>
