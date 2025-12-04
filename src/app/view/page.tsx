@@ -153,7 +153,7 @@ export default function ViewPage() {
             <p style={{ marginTop: '2rem', fontSize: '1.25rem', color: '#2563eb', textAlign: 'center', marginBottom: '0rem' }}>
                 <strong>Optional:</strong> Filter offensive words:            </p>
             <p style={{ marginTop: '.4rem', fontSize: '1rem', color: '#4b5563', textAlign: 'center', marginBottom: '0rem'}}>
-                Sensor common words that may be considered offensive or triggering.
+                Censor common words that may be considered offensive or triggering.
             </p>
             {/* Filter Toggle */}
             <div style={{ marginTop: '0rem', marginBottom: '2rem', textAlign: 'center' }}>
@@ -164,7 +164,7 @@ export default function ViewPage() {
                         onChange={(e) => setApplyFilter(e.target.checked)}
                         style={{ marginRight: '0.5rem' }}
                     />
-                    Censor inappropriate words
+                    Censor
                 </label>
             </div>
 

@@ -98,7 +98,7 @@ export default function Home() {
                 To manage your existing messages:
             </h2>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
-                View a list of all the "Regular Method" images and messages you have uploaded. <br/>
+                View a list of all the "Regular" method images and messages you have uploaded. <br/>
                 Delete messages and images that are no longer needed.
             </p>
             <button
