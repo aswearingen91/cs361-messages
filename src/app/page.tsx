@@ -38,7 +38,7 @@ export default function Home() {
                 Welcome to the Secret Message Service!
             </h1>
 
-            <p style={{ marginTop: '1rem', fontSize: '1.25rem', color: 'red', textAlign: 'center' }}>
+            <p style={{ marginTop: '0rem', fontSize: '1.25rem', color: 'red', textAlign: 'center' }}>
             <strong> Before You Start: </strong> Please Login.
             </p>
 
@@ -46,7 +46,7 @@ export default function Home() {
                 <strong> Then:</strong> Select An Option Below.
             </p>
 
-            <h2 style={{ marginTop: '2rem', marginBottom: '0rem', fontSize: '1.5rem', color: '#374151' }}>
+            <h2 style={{ marginTop: '1rem', marginBottom: '0rem', fontSize: '1.5rem', color: '#374151' }}>
                 TO CREATE A SECRET MESSAGE:
             </h2>
             <p style={{ fontSize: '1rem', color: '#4b5563', textAlign: 'center' }}>
